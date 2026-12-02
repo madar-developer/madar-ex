@@ -189,6 +189,27 @@ curl -X POST "https://YOUR_DOMAIN/api/v2/driver/orders/change-payment-method" \
 5. Order updates `payment_method_id`, `cod_cash_amount`, `cod_online_amount`.
 6. Admin can also set the same fields when creating/editing the order in the dashboard.
 
+## Cash collected from the driver
+
+`App\Support\DriverFinance` decides how much cash the driver must hand over:
+
+| Payment method | Cash collected | Network (not cash) |
+|----------------|----------------|--------------------|
+| `key = cash` (or legacy payment method `1` / `cash_type = cash`) | full order price | `0` |
+| `key = network` (or `cash_type = network`) | `0` | full order price |
+| `required_action = cod_cash_and_online` (or `cash_type = network_cash`) | `cod_cash_amount` | `cod_online_amount` |
+
+Set the child method **Key** in the dashboard:
+
+- cash only → `cash`
+- network only → `network`
+- both → `required_action = cod_cash_and_online` (key optional)
+
+This amount is used when settling driver cash (`CashedOrders` → `total_amount`), in driver finance screens, and in:
+
+- `total_cash` / `total_network` on `GET /api/v1/driver/finance-not-collected` and v2
+- `total_money_cash` / `total_money_network` on v2 invoices statistics
+
 ## Related files
 
 - `app/Models/PaymentMethod.php`

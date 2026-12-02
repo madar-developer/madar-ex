@@ -770,23 +770,8 @@ class OrderController extends Controller
                                         })
                                         ->where('status', 'delivered')
                                         ->where('collected', 0)->sum('orders.price'),
-                    // 'total_network' => $driver->Invoice()->where('orders.status', 'delivered')->where('orders.cash_type', 'network')->sum('orders.price'),
-                    // 'total_cash' => $driver->Invoice()->where('orders.status', 'delivered')->where('orders.cash_type', 'cash')->sum('orders.price') ,
-                    // 'total_network' => (int) ((clone $not_c)->where(function ($q){
-                    //                         $q->where('payment_method_id', '<>', '1')->orWhereNull('payment_method_id')->orwhere('cash_type', '=', 'network_cash');
-                    //                     })->sum('price') - (clone $not_c)->sum('cash_amount')), 
-                    'total_network' =>  ((clone $not_c)->where(function ($q){
-                                            $q->where('payment_method_id', '=', '1')->orwhere('cash_type', '=', 'network_cash');
-                                        })->where('cash_type', '=', 'network_cash')->sum('price')
-                                                + (clone $not_c)->where('payment_method_id', '=', '1')->where('cash_type', '=', 'network')->sum('price')
-                                                - (clone $not_c)->where(function ($q){
-                                            $q->where('payment_method_id', '<>', '1')->orWhereNull('payment_method_id')->orwhere('cash_type', '=', 'network_cash');
-                                        })->where('cash_type', '=', 'network_cash')->sum('cash_amount')), 
-                                        
-                                        
-                    'total_cash' =>  ((clone $not_c)->where(function($q){
-                        $q->where('cash_type', '!=', 'network_cash')->orWhereNull('cash_type');
-                    })->where('payment_method_id', '1')->sum('price') + (clone $not_c)->sum('cash_amount') ) , 
+                    'total_network' => \App\Support\DriverFinance::sumDriverNetwork((clone $not_c)->with('PaymentMethod')->get()),
+                    'total_cash' => \App\Support\DriverFinance::sumDriverCash((clone $not_c)->with('PaymentMethod')->get()), 
                     'orders' => $orders_drivers_not_get_paid
                 ],
                 'message' => 'success',

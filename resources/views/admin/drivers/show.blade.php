@@ -343,7 +343,7 @@
                                 <div class="col-md-3">
                                     <div class="card-box widget-user" style=" background-color: #ccc; ">
                                         <div class="text-center">
-                                            <h2 class="text-info" data-plugin="counterup"> {{$driver->Invoice()->where('orders.status', 'delivered')->where('orders.cash_type', 'cash')->sum('orders.price')}} ريال</h2>
+                                            <h2 class="text-info" data-plugin="counterup"> {{ \App\Support\DriverFinance::sumDriverCash($driver->Order()->where('status', 'delivered')->with('PaymentMethod')->get()) }} ريال</h2>
                                             <h5>اجمالي التحصيل نقدا</h5>
                                         </div>
                                     </div>
@@ -351,7 +351,7 @@
                                 <div class="col-md-3">
                                     <div class="card-box widget-user" style=" background-color: #ccc; ">
                                         <div class="text-center">
-                                            <h2 class="text-info" data-plugin="counterup"> {{$driver->Invoice()->where('orders.status', 'delivered')->where('orders.cash_type', 'network')->sum('orders.price')}} ريال</h2>
+                                            <h2 class="text-info" data-plugin="counterup"> {{ \App\Support\DriverFinance::sumDriverNetwork($driver->Order()->where('status', 'delivered')->with('PaymentMethod')->get()) }} ريال</h2>
                                             <h5>اجمالي التحصيل شبكة</h5>
                                         </div>
                                     </div>

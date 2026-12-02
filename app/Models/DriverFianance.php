@@ -62,9 +62,11 @@ class DriverFianance extends Model
             return 0;
         }
 
-        return (float) Order::whereIn('id', explode(',', $this->orders))
-            ->where('payment_method_id', 1)
-            ->sum('price');
+        $orders = Order::whereIn('id', explode(',', $this->orders))
+            ->with('PaymentMethod')
+            ->get();
+
+        return \App\Support\DriverFinance::sumDriverCash($orders);
     }
 
     public function getShipmentCostAttribute(): float

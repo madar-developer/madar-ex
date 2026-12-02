@@ -146,8 +146,9 @@ class ProfileController extends Controller
         $driver = auth('api-driver')->user();
         $total_orders_count = $driver->Order()->where('status', '<>', 'returned')->where('collected','<>', 1)->count();
         $total_orders_price = $driver->Invoice()->where('orders.status', 'delivered')->sum('orders.price');
-        $total_money_network = $driver->Invoice()->where('orders.status', 'delivered')->where('orders.cash_type', 'network')->sum('orders.price');
-        $total_money_cash = $driver->Invoice()->where('orders.status', 'delivered')->where('orders.cash_type', 'cash')->sum('orders.price');
+        $deliveredOrders = $driver->Order()->where('status', 'delivered')->with('PaymentMethod')->get();
+        $total_money_network = \App\Support\DriverFinance::sumDriverNetwork($deliveredOrders);
+        $total_money_cash = \App\Support\DriverFinance::sumDriverCash($deliveredOrders);
         $driver_money = $driver->Invoice()->where('orders.status', 'delivered')->where('orders.collected', 0)->sum('invoices.driver_cost');
         $company_money = $driver->Invoice()->where('orders.status', 'delivered')->where('orders.collected', 0)->sum('total_price') - $driver->Invoice()->where('orders.status', 'delivered')->where('orders.collected', 0)->sum('invoices.driver_cost');
         return Response()->json([

@@ -119,13 +119,123 @@ class DriverFinance
         return round(self::shipmentCost($order) - self::driverCommission($order, $driver), 2);
     }
 
+    /**
+     * Cash the driver is holding and must hand over.
+     * - cash only: full order price
+     * - network only: nothing
+     * - cash + online: the cash portion (cod_cash_amount)
+     */
     public static function codOrderAmount(Order $order): float
     {
-        if ((int) $order->payment_method_id !== 1) {
-            return 0;
+        return self::driverCashAmount($order);
+    }
+
+    public static function driverCashAmount(Order $order): float
+    {
+        $method = self::paymentMethod($order);
+        $action = (string) ($method->required_action ?? '');
+        $key = strtolower(trim((string) ($method->key ?? '')));
+        $cashType = strtolower(trim((string) ($order->cash_type ?? '')));
+
+        if (self::isCashAndOnline($action, $key, $cashType)) {
+            $cash = (float) ($order->cod_cash_amount ?? 0);
+            if ($cash <= 0) {
+                $cash = (float) ($order->cash_amount ?? 0);
+            }
+
+            return round(max($cash, 0), 2);
         }
 
+        if (self::isNetworkOnly($key, $cashType)) {
+            return 0.0;
+        }
+
+        if (self::isCashOnly($order, $key, $cashType)) {
+            return round(self::orderPrice($order), 2);
+        }
+
+        return 0.0;
+    }
+
+    /**
+     * Amount collected online (not held as cash by the driver).
+     */
+    public static function driverNetworkAmount(Order $order): float
+    {
+        $method = self::paymentMethod($order);
+        $action = (string) ($method->required_action ?? '');
+        $key = strtolower(trim((string) ($method->key ?? '')));
+        $cashType = strtolower(trim((string) ($order->cash_type ?? '')));
+        $price = self::orderPrice($order);
+
+        if (self::isCashAndOnline($action, $key, $cashType)) {
+            $online = (float) ($order->cod_online_amount ?? 0);
+            if ($online <= 0) {
+                $online = max($price - self::driverCashAmount($order), 0);
+            }
+
+            return round(max($online, 0), 2);
+        }
+
+        if (self::isNetworkOnly($key, $cashType)) {
+            return round($price, 2);
+        }
+
+        return 0.0;
+    }
+
+    public static function sumDriverCash($orders): float
+    {
+        $total = 0;
+        foreach ($orders as $order) {
+            $total += self::driverCashAmount($order);
+        }
+
+        return round($total, 2);
+    }
+
+    public static function sumDriverNetwork($orders): float
+    {
+        $total = 0;
+        foreach ($orders as $order) {
+            $total += self::driverNetworkAmount($order);
+        }
+
+        return round($total, 2);
+    }
+
+    protected static function paymentMethod(Order $order)
+    {
+        if ($order->relationLoaded('PaymentMethod')) {
+            return $order->getRelation('PaymentMethod');
+        }
+
+        return $order->PaymentMethod()->first();
+    }
+
+    protected static function orderPrice(Order $order): float
+    {
         return (float) ($order->getRawOriginal('price') ?? $order->attributes['price'] ?? 0);
+    }
+
+    protected static function isCashAndOnline(string $action, string $key, string $cashType): bool
+    {
+        return $action === 'cod_cash_and_online'
+            || $cashType === 'network_cash'
+            || in_array($key, ['cod_cash_and_online', 'cash_and_online', 'network_cash'], true);
+    }
+
+    protected static function isNetworkOnly(string $key, string $cashType): bool
+    {
+        return $cashType === 'network'
+            || in_array($key, ['network', 'online', 'cod_network', 'cod_online'], true);
+    }
+
+    protected static function isCashOnly(Order $order, string $key, string $cashType): bool
+    {
+        return $cashType === 'cash'
+            || in_array($key, ['cash', 'cod', 'cod_cash'], true)
+            || (int) $order->payment_method_id === 1;
     }
 
     /**

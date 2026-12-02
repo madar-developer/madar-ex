@@ -6,6 +6,8 @@
                 <th>الفرع</th>
                 <th>السائق</th>
                 <th>الحساب الكلي</th>
+                <th>نقدي</th>
+                <th>شبكة</th>
                 <th>عدد الشحنات</th>
                 <th>صافي الربح</th>
                 <th>الحاله</th>
@@ -21,6 +23,8 @@
                     <td>{{ @$item['Admin']['name'] }}</td>
                     <td>{{ @$item['Driver']['first_name'] }} {{ @$item['Driver']['last_name'] }}</td>
                     <td>{{ $item->total_amount }}</td>
+                    <td>{{ number_format($item->cash_amount, 2) }}</td>
+                    <td>{{ number_format($item->network_amount, 2) }}</td>
                     <td>{{ \App\Models\Order::whereIn('id', explode(',', $item->orders))->count() }}</td>
                     <td>{{ $item->net_profit }}</td>
                     <td>

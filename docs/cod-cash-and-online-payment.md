@@ -205,10 +205,18 @@ Set the child method **Key** in the dashboard:
 - network only → `network`
 - both → `required_action = cod_cash_and_online` (key optional)
 
-This amount is used when settling driver cash (`CashedOrders` → `total_amount`), in driver finance screens, and in:
+`total_cash` is only the cash the driver is holding. Settlement (`CashedOrders` → `total_amount`, and the COD column on finance reports) includes the network portion as well when the order is cash on delivery:
 
-- `total_cash` / `total_network` on `GET /api/v1/driver/finance-not-collected` and v2
-- `total_money_cash` / `total_money_network` on v2 invoices statistics
+| Payment method | Settlement COD total |
+|----------------|----------------------|
+| cash only | full order price |
+| network only | full order price |
+| cash + online | `cod_cash_amount` + `cod_online_amount` |
+
+`total_cash` / `total_network` stay split on:
+
+- `GET /api/v1/driver/finance-not-collected` and v2
+- v2 invoices statistics (`total_money_cash` / `total_money_network`)
 
 ## Related files
 

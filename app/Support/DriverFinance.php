@@ -129,14 +129,12 @@ class DriverFinance
     }
 
     /**
-     * Cash the driver is holding and must hand over.
-     * - cash only: full order price
-     * - network only: nothing
-     * - cash + online: the cash portion (cod_cash_amount)
+     * COD amount included in driver settlement.
+     * Cash on delivery includes both the cash held by the driver and the network portion.
      */
     public static function codOrderAmount(Order $order): float
     {
-        return self::driverCashAmount($order);
+        return round(self::driverCashAmount($order) + self::driverNetworkAmount($order), 2);
     }
 
     public static function driverCashAmount(Order $order): float
@@ -213,6 +211,16 @@ class DriverFinance
         return round($total, 2);
     }
 
+    public static function sumCodOrderAmount($orders): float
+    {
+        $total = 0;
+        foreach ($orders as $order) {
+            $total += self::codOrderAmount($order);
+        }
+
+        return round($total, 2);
+    }
+
     protected static function paymentMethod(Order $order)
     {
         if ($order->relationLoaded('PaymentMethod')) {
@@ -263,26 +271,34 @@ class DriverFinance
 
     /**
      * @param  Collection<int, Order>|array<int, Order>  $orders
-     * @return array{total_amount: float, driver_amount: float, net_profit: float, shipment_cost: float}
+     * @return array{total_amount: float, cash_amount: float, network_amount: float, driver_amount: float, net_profit: float, shipment_cost: float}
      */
     public static function batchTotals($orders, Driver $driver): array
     {
         $totalAmount = 0;
+        $cashAmount = 0;
+        $networkAmount = 0;
         $driverAmount = 0;
         $shipmentCost = 0;
 
         foreach ($orders as $order) {
+            $cashAmount += self::driverCashAmount($order);
+            $networkAmount += self::driverNetworkAmount($order);
             $totalAmount += self::codOrderAmount($order);
             $driverAmount += self::driverCommission($order, $driver);
             $shipmentCost += self::shipmentCost($order);
         }
 
         $totalAmount = round($totalAmount, 2);
+        $cashAmount = round($cashAmount, 2);
+        $networkAmount = round($networkAmount, 2);
         $driverAmount = round($driverAmount, 2);
         $shipmentCost = round($shipmentCost, 2);
 
         return [
             'total_amount' => $totalAmount,
+            'cash_amount' => $cashAmount,
+            'network_amount' => $networkAmount,
             'driver_amount' => $driverAmount,
             'net_profit' => round($shipmentCost - $driverAmount, 2),
             'shipment_cost' => $shipmentCost,

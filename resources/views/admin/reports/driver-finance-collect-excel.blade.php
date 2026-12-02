@@ -44,6 +44,14 @@
 
             </tr>
             <tr>
+                <th scope="row" style="  border: 1px solid gray; font-weight:bold;">   نقدي</th>
+                <td style="  border: 1px solid gray;">{{ number_format($items['row']->cash_amount, 2) }}</td>
+            </tr>
+            <tr>
+                <th scope="row" style="  border: 1px solid gray; font-weight:bold;">   شبكة</th>
+                <td style="  border: 1px solid gray;">{{ number_format($items['row']->network_amount, 2) }}</td>
+            </tr>
+            <tr>
                 <th scope="row" style="  border: 1px solid gray; font-weight:bold;">   الحساب الكلي (COD)</th>
                 <td style="  border: 1px solid gray;">{{ number_format($items['row']->total_amount, 2) }}</td>
 
@@ -87,7 +95,9 @@
             <th  style="  border: 1px solid gray; font-weight:bold;">  تكلفة الشحن</th>
             <th  style="  border: 1px solid gray; font-weight:bold;">  عمولة السائق</th>
             <th  style="  border: 1px solid gray; font-weight:bold;">  صافي الشحن</th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">  مبلغ الطلب (COD)</th>
+            <th  style="  border: 1px solid gray; font-weight:bold;">  نقدي</th>
+            <th  style="  border: 1px solid gray; font-weight:bold;">  شبكة</th>
+            <th  style="  border: 1px solid gray; font-weight:bold;">  الإجمالي (COD)</th>
             <th  style="  border: 1px solid gray; font-weight:bold;">  طريقه الدفع </th>
             {{--  <th  style="  border: 1px solid gray; font-weight:bold;">   ملحوظات </th>  --}}
             <th  style="  border: 1px solid gray; font-weight:bold;">    الحالة </th>

@@ -8,12 +8,14 @@ class DriverFianance extends Model
 {
     protected $table='driver_fianances';
     protected $fillable = [
-        'branch_id', 'driver_id', 'total_amount' , 'driver_amount' , 'net_profit' ,
+        'branch_id', 'driver_id', 'total_amount' , 'cash_amount', 'network_amount', 'driver_amount' , 'net_profit' ,
         'orders' , 'status' , 'verified'
     ];
 
     protected $casts = [
         'total_amount' => 'float',
+        'cash_amount' => 'float',
+        'network_amount' => 'float',
         'driver_amount' => 'float',
         'net_profit' => 'float',
     ];
@@ -66,7 +68,7 @@ class DriverFianance extends Model
             ->with('PaymentMethod')
             ->get();
 
-        return \App\Support\DriverFinance::sumDriverCash($orders);
+        return \App\Support\DriverFinance::sumCodOrderAmount($orders);
     }
 
     public function getShipmentCostAttribute(): float
@@ -107,6 +109,7 @@ class DriverFianance extends Model
         }
 
         $totals = \App\Support\DriverFinance::batchTotals($orders, $driver);
+        unset($totals['shipment_cost']);
 
         foreach ($orders as $order) {
             $commission = \App\Support\DriverFinance::driverCommission($order, $driver);

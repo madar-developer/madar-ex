@@ -17,6 +17,14 @@
                 <td colspan="3">{{$driver->first_name ?? ''}} {{$driver->last_name ?? ''}} ({{ $driver->commission ?? 0 }}%)</td>
             </tr>
             <tr>
+                <td>نقدي</td>
+                <td colspan="3">{{ number_format($row->cash_amount, 2) }}</td>
+            </tr>
+            <tr>
+                <td>شبكة</td>
+                <td colspan="3">{{ number_format($row->network_amount, 2) }}</td>
+            </tr>
+            <tr>
                 <td>الحساب الكلي (COD)</td>
                 <td colspan="3">{{ number_format($row->total_amount, 2) }}</td>
             </tr>

@@ -126,6 +126,17 @@
                                         </div>
                                         <div class="form-group margin-top-15">
                                             <label class="control-label col-md-3">
+                                                عمولة المناديب في التصفية
+                                            </label>
+                                            <div class="col-md-7">
+                                                {!! Form::select('setting[driver_settlement_commission]', [
+                                                    '1' => 'تمكين',
+                                                    '0' => 'الغاء',
+                                                ], (isset($setting['driver_settlement_commission']) && $setting['driver_settlement_commission'] !== '') ? $setting['driver_settlement_commission'] : '1', ['class' => 'form-control']) !!}
+                                            </div>
+                                        </div>
+                                        <div class="form-group margin-top-15">
+                                            <label class="control-label col-md-3">
                                                 القواعد و الاحكام              
                                             </label>
                                             <div class="col-md-7">

@@ -99,8 +99,17 @@ class DriverFinance
         return round(self::cityDeliveryCost($order) + self::codFee($order), 2);
     }
 
+    public static function driverCommissionEnabled(): bool
+    {
+        return (string) getSettingValue('driver_settlement_commission') !== '0';
+    }
+
     public static function driverCommission(Order $order, ?Driver $driver = null): float
     {
+        if (! self::driverCommissionEnabled()) {
+            return 0;
+        }
+
         $shipmentCost = self::codFee($order);
         if ($shipmentCost <= 0) {
             return 0;

@@ -133,7 +133,7 @@
                                     style="width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th>رقم الطلب </th>
+                                            <th>رقم - الطلب </th>
                                             <th>اسم العميل </th>
                                             <th> رقم التليفون </th>
                                             <th>تاريخ الطلب</th>
@@ -180,7 +180,7 @@
                                   <table class="datatable-buttons table tab-pane-custom table-striped table-bordered"  style="width: 100%;">
                                         <thead>
                                             <tr>
-                                                <th>رقم الطلب  </th>
+                                                <th>رقم - الطلب  </th>
                                                 <th>اسم  الشركه </th>
                                                 <th> رقم تليفون الشركه </th>
                                                 <th>الاسم المسجل</th>

@@ -102,7 +102,7 @@
                 <tr class="head">
                     <th class="col-num">م</th>
                     <th class="col-customer">اسم العميل</th>
-                    <th class="col-order">رقم الطلب</th>
+                    <th class="col-order">رقم - الطلب</th>
                     <th class="col-order">رقم البوليصة</th>
                     <th class="col-payment">حالة الدفع</th>
                     <th class="col-reason">سبب الارجاع</th>

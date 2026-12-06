@@ -94,7 +94,7 @@
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="form-group">
-                    <label class="">رقم المرجع</label>
+                    <label class="">رقم الطلب</label>
                     <div class=" append">
                         {!! Form::text("refrence_no",null,['class'=>"form-control select2 ", "autocomplete"=>
                         'off'])!!}

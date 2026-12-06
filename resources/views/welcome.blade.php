@@ -239,7 +239,7 @@ border: 0 !important;
                         
                         <div class="intro-content">
                             <h2> تتبع الشحنات </h2>
-                            <p>الرجاء ادخال رقم الشحنة او رقم الطلب والضغط على متابعة لمعرفة حالة الشحنة </p>
+                            <p>الرجاء ادخال رقم الشحنة او رقم - الطلب والضغط على متابعة لمعرفة حالة الشحنة </p>
                             <form>
                                 {{-- <div class="form-group">
                                     <select name="store" id="orderStore" class="form-control" style="height: 4rem;padding: 18px;font-weight: bold;font-size: 17px;">
@@ -250,7 +250,7 @@ border: 0 !important;
                                     </select>
                                 </div> --}}
                                 <div class="form-group">
-                                    <input type="text" class="form-control" placeholder="ادخل رقم الشحنة او رقم الطلب   "
+                                    <input type="text" class="form-control" placeholder="ادخل رقم الشحنة او رقم - الطلب   "
                                         id="orderStatus">
                                     <a data-toggle="modal" data-target="#showState" class="btn follow"
                                         id='follow'>متابعة </a>

@@ -101,8 +101,8 @@
             <th  style="  border: 1px solid gray; font-weight:bold;">  طريقه الدفع </th>
             {{--  <th  style="  border: 1px solid gray; font-weight:bold;">   ملحوظات </th>  --}}
             <th  style="  border: 1px solid gray; font-weight:bold;">    الحالة </th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">    رقم المرجع </th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">  رقم التسلسل </th>
+            <th  style="  border: 1px solid gray; font-weight:bold;">    رقم الطلب </th>
+            <th  style="  border: 1px solid gray; font-weight:bold;">  رقم البوليصة </th>
             <th  style="  border: 1px solid gray; font-weight:bold;">    تاريخ الانشاء</th>
 
 

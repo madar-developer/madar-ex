@@ -44,7 +44,7 @@
                                         <div class="col-md-12">
                                             <input type="text" name="serial_from"
                                                 value="{{(array_key_exists('serial_from', $search))? $search['serial_from'] : ''}}"
-                                                class="form-control" placeholder="  رقم الطلب من">
+                                                class="form-control" placeholder="  رقم - الطلب من">
                                         </div>
                                     </div>
 
@@ -56,7 +56,7 @@
                                         <div class="col-md-12">
                                             <input type="text" name="serial_to"
                                                 value="{{(array_key_exists('serial_to', $search))? $search['serial_to'] : ''}}"
-                                                class="form-control" placeholder="  رقم الطلب الي">
+                                                class="form-control" placeholder="  رقم - الطلب الي">
                                         </div>
                                     </div>
 
@@ -95,7 +95,7 @@
                                         <div class="col-md-12">
                                             <input type="text" name="refrence_no"
                                                 value="{{(array_key_exists('refrence_no', $search))? $search['refrence_no'] : ''}}"
-                                                class="form-control" placeholder="رقم الطلب على متجر التاجر">
+                                                class="form-control" placeholder="رقم - الطلب على متجر التاجر">
                                         </div>
                                     </div>
 
@@ -304,8 +304,8 @@
                                         <th> السياره </th>
                                         {{--  <th>   ملحوظات </th>  --}}
                                         <th> الحالة </th>
-                                        <th> رقم المرجع </th>
-                                        <th> رقم التسلسل </th>
+                                        <th> رقم الطلب </th>
+                                        <th> رقم البوليصة </th>
                                         <!--<th> تاريخ الانشاء</th>-->
                                         <th> تاريخ التسليم </th>
                                         <th> العمليات </th>

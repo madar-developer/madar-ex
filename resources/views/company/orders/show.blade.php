@@ -467,7 +467,7 @@
 
                     </tr>
                     <tr>
-                        <th scope="row" style="  border: 1px solid gray; color:#000;"> رقم المرجع </th>
+                        <th scope="row" style="  border: 1px solid gray; color:#000;"> رقم الطلب </th>
                         <td style="  border: 1px solid gray;">{{$order->refrence_no}}</td>
 
                     </tr>

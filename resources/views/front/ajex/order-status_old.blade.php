@@ -46,7 +46,7 @@
                     <h2 class="text-center">حالة الشحنة</h2>
                     <div class="flex-bn">
                         <div class="item">
-                            <span class="lbl">رقم الطلب : </span>
+                            <span class="lbl">رقم - الطلب : </span>
                             <span class="val"> {{$order->refrence_no}}</span>
                         </div>
                         <div class="item">
@@ -148,7 +148,7 @@
 <div class="row">
 
     <div class="col-lg-12 text-center" >
-        الرقم الطلب: {{$order->refrence_no}}
+        الرقم - الطلب: {{$order->refrence_no}}
         <br />
         رقم التتبع: {{$order->serial}}
     </div>

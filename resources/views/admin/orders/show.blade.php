@@ -545,7 +545,7 @@
                     </tr>
                     @endif
                     <tr>
-                        <th scope="row" style="  border: 1px solid gray; color:#000;"> رقم المرجع </th>
+                        <th scope="row" style="  border: 1px solid gray; color:#000;"> رقم الطلب </th>
                         <td style="  border: 1px solid gray;">{{$order->refrence_no}}</td>
 
                     </tr>
@@ -635,7 +635,7 @@
                         <td>{{ $sallaSnapshot['tracking_number'] ?? $order->serial ?? '-' }}</td>
                     </tr>
                     <tr>
-                        <th>رقم الطلب في سلة</th>
+                        <th>رقم - الطلب في سلة</th>
                         <td>{{ $sallaSnapshot['order_id'] ?? $order->refrence_no ?? '-' }}</td>
                     </tr>
                     <tr>

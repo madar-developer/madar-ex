@@ -56,11 +56,13 @@
                 <td style="  border: 1px solid gray;">{{ number_format($items['row']->total_amount, 2) }}</td>
 
             </tr>
+            @if (showShipmentCost())
             <tr>
                 <th scope="row" style="  border: 1px solid gray; font-weight:bold;">تكلفة الشحن</th>
                 <td style="  border: 1px solid gray;">{{ number_format($financeShipmentCost, 2) }}</td>
 
             </tr>
+            @endif
             <tr>
                 <th scope="row" style="  border: 1px solid gray; font-weight:bold;">حساب السائق ({{ $items['driver']->commission ?? 0 }}%)</th>
                 <td style="  border: 1px solid gray;">{{ number_format($items['row']->driver_amount, 2) }}</td>
@@ -92,12 +94,7 @@
             <th  style="  border: 1px solid gray; font-weight:bold;">   العنوان بالتفصيل	   </th>
             <th  style="  border: 1px solid gray; font-weight:bold;">    عدد المنتجات	   </th>
             <th  style="  border: 1px solid gray; font-weight:bold;">  السعر</th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">  تكلفة الشحن</th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">  عمولة السائق</th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">  صافي الشحن</th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">  نقدي</th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">  شبكة</th>
-            <th  style="  border: 1px solid gray; font-weight:bold;">  الإجمالي (COD)</th>
+            @include('admin.partials.driver-finance-order-headers')
             <th  style="  border: 1px solid gray; font-weight:bold;">  طريقه الدفع </th>
             {{--  <th  style="  border: 1px solid gray; font-weight:bold;">   ملحوظات </th>  --}}
             <th  style="  border: 1px solid gray; font-weight:bold;">    الحالة </th>

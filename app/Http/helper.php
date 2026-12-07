@@ -9,6 +9,11 @@ function getSettingValue($key)
     return '';
 }
 
+function showShipmentCost(): bool
+{
+    return (string) getSettingValue('show_shipment_cost') !== '0';
+}
+
 function getMapsKey()
 {
     $key = getSettingValue('maps_key');

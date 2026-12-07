@@ -28,10 +28,12 @@
                 <td>الحساب الكلي (COD)</td>
                 <td colspan="3">{{ number_format($row->total_amount, 2) }}</td>
             </tr>
+            @if (showShipmentCost())
             <tr>
                 <td>تكلفة الشحن</td>
                 <td colspan="3">{{ number_format(\App\Support\DriverFinance::batchShipmentCost($orders), 2) }}</td>
             </tr>
+            @endif
             <tr>
                 <td>حساب السائق</td>
                 <td colspan="3">{{ number_format($row->driver_amount, 2) }}</td>

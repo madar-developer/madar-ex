@@ -1,4 +1,6 @@
+@if (showShipmentCost())
 <th>تكلفة الشحن</th>
+@endif
 <th>عمولة السائق</th>
 <th>صافي الشحن</th>
 <th>نقدي</th>

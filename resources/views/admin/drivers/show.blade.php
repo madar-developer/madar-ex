@@ -472,7 +472,9 @@
                                                         <th>   العنوان بالتفصيل	   </th>
                                                         <th> عدد القطع بالطرد </th>
                                                         <th>  السعر</th>
+                                                        @if (showShipmentCost())
                                                         <th>  تكلفة الشحن</th>
+                                                        @endif
                                                         <th>  طريقه الدفع </th>
                                                         {{--  <th>   ملحوظات </th>  --}}
                                                         <th>    الحالة </th>
@@ -501,7 +503,9 @@
                                                         <td>{{$item->adress_details}} </td>
                                                         <td>{{$item->packages_number}} </td>
                                                         <td>{{$item->price}}</td>
+                                                        @if (showShipmentCost())
                                                         <td>{{ \App\Support\DriverFinance::codShipmentCost($item) }}</td>
+                                                        @endif
                                                         <td>{{@$item['PaymentMethod']['name']}}</td>
                                                         <td>
                                                             {{__('words.'.$item->status)}}
@@ -953,7 +957,12 @@
                                                         <th>   العنوان بالتفصيل	   </th>
                                                         <th> عدد القطع بالطرد </th>
                                                         <th>  السعر</th>
+                                                        @if (showShipmentCost())
                                                         <th>  تكلفة الشحن</th>
+                                                        @endif
+                                                        <th>نقدي</th>
+                                                        <th>شبكة</th>
+                                                        <th>الإجمالي (COD)</th>
                                                         <th>  طريقه الدفع </th>
                                                         {{--  <th>   ملحوظات </th>  --}}
                                                         <th>    الحالة </th>
@@ -968,6 +977,11 @@
 
                                                 <tbody>
                                                     @foreach($orders_drivers_not_get_paid as $item)
+                                                    @php
+                                                        $cashAmount = \App\Support\DriverFinance::driverCashAmount($item);
+                                                        $networkAmount = \App\Support\DriverFinance::driverNetworkAmount($item);
+                                                        $codAmount = \App\Support\DriverFinance::codOrderAmount($item);
+                                                    @endphp
 
                                                     <tr>
                                                         <td>
@@ -983,7 +997,12 @@
                                                         <td>{{$item->adress_details}} </td>
                                                         <td>{{$item->packages_number}} </td>
                                                         <td>{{$item->price}}</td>
+                                                        @if (showShipmentCost())
                                                         <td>{{ \App\Support\DriverFinance::codShipmentCost($item) }}</td>
+                                                        @endif
+                                                        <td>{{ $cashAmount > 0 ? number_format($cashAmount, 2) : '-' }}</td>
+                                                        <td>{{ $networkAmount > 0 ? number_format($networkAmount, 2) : '-' }}</td>
+                                                        <td>{{ $codAmount > 0 ? number_format($codAmount, 2) : '-' }}</td>
                                                         <td>{{@$item['PaymentMethod']['name']}}</td>
                                                         <td>
                                                             {{__('words.'.$item->status)}}

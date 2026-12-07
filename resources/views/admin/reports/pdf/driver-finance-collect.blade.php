@@ -64,11 +64,13 @@
                 <td style="  border: 1px solid gray;">{{ number_format($row->total_amount, 2) }}</td>
 
             </tr>
+            @if (showShipmentCost())
             <tr>
                 <th scope="row" style="  border: 1px solid gray; color:#000;">تكلفة الشحن</th>
                 <td style="  border: 1px solid gray;">{{ number_format($financeShipmentCost, 2) }}</td>
 
             </tr>
+            @endif
             <tr>
                 <th scope="row" style="  border: 1px solid gray; color:#000;">حساب السائق ({{ $driver->commission ?? 0 }}%)</th>
                 <td style="  border: 1px solid gray;">{{ number_format($row->driver_amount, 2) }}</td>
@@ -106,12 +108,7 @@
                 <th>   العنوان بالتفصيل	   </th>
                 <th>    عدد المنتجات	   </th>
                 <th>  السعر</th>
-                <th>  تكلفة الشحن</th>
-                <th>  عمولة السائق</th>
-                <th>  صافي الشحن</th>
-                <th>  نقدي</th>
-                <th>  شبكة</th>
-                <th>  الإجمالي (COD)</th>
+                @include('admin.partials.driver-finance-order-headers')
                 <th>  طريقه الدفع </th>
                 {{--  <th>   ملحوظات </th>  --}}
                 <th>    الحالة </th>

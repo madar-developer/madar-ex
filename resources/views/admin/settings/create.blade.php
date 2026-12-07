@@ -137,7 +137,18 @@
                                         </div>
                                         <div class="form-group margin-top-15">
                                             <label class="control-label col-md-3">
-                                                القواعد و الاحكام              
+                                                إظهار تكلفة الشحن في التصفية
+                                            </label>
+                                            <div class="col-md-7">
+                                                {!! Form::select('setting[show_shipment_cost]', [
+                                                    '1' => 'إظهار',
+                                                    '0' => 'اخفاء',
+                                                ], (isset($setting['show_shipment_cost']) && $setting['show_shipment_cost'] !== '') ? $setting['show_shipment_cost'] : '1', ['class' => 'form-control']) !!}
+                                            </div>
+                                        </div>
+                                        <div class="form-group margin-top-15">
+                                            <label class="control-label col-md-3">
+                                                القواعد و الاحكام
                                             </label>
                                             <div class="col-md-7">
                                                 {!! Form::textarea("setting[terms]",(isset($setting['terms']))? $setting['terms'] : null,['class'=>'form-control', 'style' => 'width: 100%; height: 150px; border: 1px solid #E3E3E3;border-radius: 4px;color: #565656;padding: 7px 12px;'])!!}

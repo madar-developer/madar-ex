@@ -7,7 +7,9 @@
     $networkAmount = \App\Support\DriverFinance::driverNetworkAmount($item);
     $codAmount = \App\Support\DriverFinance::codOrderAmount($item);
 @endphp
+@if (showShipmentCost())
 <td>{{ number_format($shipmentCost, 2) }}</td>
+@endif
 <td>{{ number_format($driverCommission, 2) }}</td>
 <td>{{ number_format($shipmentNet, 2) }}</td>
 <td>{{ $cashAmount > 0 ? number_format($cashAmount, 2) : '-' }}</td>

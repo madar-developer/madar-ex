@@ -815,18 +815,21 @@ db.collection("drivers").get().then((querySnapshot) => {
     });
 });
 db.collection("drivers").onSnapshot((querySnapshot) => {
-        var aarr = [];
-        var i = 0;
+    // One marker per active driver id (Firestore may have duplicate docs for the same driver)
+    var byDriverId = {};
     querySnapshot.forEach((doc) => {
         var driverId = activeMapDriverId(doc);
         if (driverId === null) {
             return;
         }
-        if (doc.data().locations !== undefined && doc.data().locations[0] !== undefined) {
-            console.log(`${doc.id}` , doc.data().locations[0]);
-            var stats = activeDriverStats[driverId] || {};
-            var driverName = stats.name || doc.data().name || ('سائق #' + driverId);
-            var htmlCard = `
+        var data = doc.data() || {};
+        if (data.locations === undefined || data.locations[0] === undefined) {
+            return;
+        }
+        console.log(`${doc.id}` , data.locations[0]);
+        var stats = activeDriverStats[driverId] || {};
+        var driverName = stats.name || data.name || ('سائق #' + driverId);
+        var htmlCard = `
             <div class="map-menu">
                             <div class="d-name"> `+driverName+` </div>
                             <div class="flex-wrap">
@@ -857,10 +860,18 @@ db.collection("drivers").onSnapshot((querySnapshot) => {
                             </div>
                         </div>
             `;
-            aarr[i++] = [
-                htmlCard
-            , doc.data().locations[0].lat, doc.data().locations[0].long ];
+        // Prefer a doc whose id matches the driver id; otherwise keep the last seen location
+        var preferCurrent = String(doc.id) === String(driverId);
+        if (!byDriverId[driverId] || preferCurrent) {
+            byDriverId[driverId] = [
+                htmlCard,
+                data.locations[0].lat,
+                data.locations[0].long
+            ];
         }
+    });
+    var aarr = Object.keys(byDriverId).map(function (id) {
+        return byDriverId[id];
     });
     for(var i=0; i < markers.length; i++){
         markers[i].setMap(null);

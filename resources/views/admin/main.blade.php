@@ -780,10 +780,11 @@
     //     changeMarkers(aarr, map, markers);
     //     console.log(markers);
     // });
-    var docRef = db.collection("drivers");
     var activeDriverIds = @json($activeDriverIds ?? []);
     var activeDriverStats = @json($activeDriversStatsMap ?? new stdClass);
-    // Returns today's driver id when the Firestore doc belongs to a driver active today
+    var driverMarkersById = {};
+    var driverInfoWindow = new google.maps.InfoWindow();
+
     function activeMapDriverId(doc) {
         if (!activeDriverIds.length) {
             return null;
@@ -801,21 +802,95 @@
         }
         return null;
     }
-//     function(doc) {
-//     if (doc.exists) {
-//         console.log("Document data:", doc.data());
-//     } else {
-//         // doc.data() will be undefined in this case
-//         console.log("No such document!");
-//     }
-// }
-db.collection("drivers").get().then((querySnapshot) => {
-    querySnapshot.forEach((doc) => {
-        console.log(`${doc.id}` , doc.data());
-    });
-});
+
+    // Prefer the newest point by timestamp; fall back to the last array item
+    function latestDriverLocation(locations) {
+        if (!locations || !locations.length) {
+            return null;
+        }
+        var best = null;
+        var bestTs = -1;
+        for (var i = 0; i < locations.length; i++) {
+            var point = locations[i];
+            if (!point || point.lat === undefined || point.long === undefined) {
+                continue;
+            }
+            var ts = Number(point.timestamp || 0);
+            if (!best || ts >= bestTs) {
+                best = point;
+                bestTs = ts;
+            }
+        }
+        if (!best) {
+            return null;
+        }
+        if (bestTs <= 0 && locations.length > 1) {
+            for (var j = locations.length - 1; j >= 0; j--) {
+                if (locations[j] && locations[j].lat !== undefined && locations[j].long !== undefined) {
+                    return locations[j];
+                }
+            }
+        }
+        return best;
+    }
+
+    function driverInfoCard(driverId, data) {
+        var stats = activeDriverStats[driverId] || {};
+        var driverName = stats.name || data.name || ('سائق #' + driverId);
+        return `
+            <div class="map-menu">
+                <div class="d-name"> `+driverName+` </div>
+                <div class="flex-wrap">
+                    <div class="item">
+                        <span class="lbl">طلبات اليوم : </span>
+                        <span class="val">`+(stats.orders_count || 0)+`</span>
+                    </div>
+                    <div class="item">
+                        <span class="lbl">بالمستودع : </span>
+                        <span class="val">`+(stats.processing_count || 0)+`</span>
+                    </div>
+                    <div class="item">
+                        <span class="lbl">جاري التوصيل : </span>
+                        <span class="val">`+(stats.delivering_count || 0)+`</span>
+                    </div>
+                    <div class="item">
+                        <span class="lbl">جدولة التوصيل : </span>
+                        <span class="val">`+(stats.reschedule_count || 0)+`</span>
+                    </div>
+                    <div class="item">
+                        <span class="lbl">تم التسليم : </span>
+                        <span class="val">`+(stats.delivered_count || 0)+`</span>
+                    </div>
+                    <div class="item">
+                        <span class="lbl">تعذر التسليم  : </span>
+                        <span class="val">`+(stats.failed_count || 0)+`</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function upsertDriverMarker(driverId, lat, lng, htmlCard) {
+        var position = new google.maps.LatLng(Number(lat), Number(lng));
+        if (driverMarkersById[driverId]) {
+            driverMarkersById[driverId].setPosition(position);
+            driverMarkersById[driverId].set('infoHtml', htmlCard);
+            return;
+        }
+        var marker = new google.maps.Marker({
+            position: position,
+            icon: "https://madarex.sa/Location.png",
+            map: map
+        });
+        marker.set('infoHtml', htmlCard);
+        marker.addListener('click', function () {
+            driverInfoWindow.setContent(marker.get('infoHtml'));
+            driverInfoWindow.open(map, marker);
+        });
+        driverMarkersById[driverId] = marker;
+    }
+
 db.collection("drivers").onSnapshot((querySnapshot) => {
-    // One marker per active driver id (Firestore may have duplicate docs for the same driver)
     var byDriverId = {};
     querySnapshot.forEach((doc) => {
         var driverId = activeMapDriverId(doc);
@@ -823,76 +898,38 @@ db.collection("drivers").onSnapshot((querySnapshot) => {
             return;
         }
         var data = doc.data() || {};
-        if (data.locations === undefined || data.locations[0] === undefined) {
+        var loc = latestDriverLocation(data.locations);
+        if (!loc) {
             return;
         }
-        console.log(`${doc.id}` , data.locations[0]);
-        var stats = activeDriverStats[driverId] || {};
-        var driverName = stats.name || data.name || ('سائق #' + driverId);
-        var htmlCard = `
-            <div class="map-menu">
-                            <div class="d-name"> `+driverName+` </div>
-                            <div class="flex-wrap">
-                                <div class="item">
-                                    <span class="lbl">طلبات اليوم : </span>
-                                    <span class="val">`+(stats.orders_count || 0)+`</span>
-                                </div>
-                                <div class="item">
-                                    <span class="lbl">بالمستودع : </span>
-                                    <span class="val">`+(stats.processing_count || 0)+`</span>
-                                </div>
-                                <div class="item">
-                                    <span class="lbl">جاري التوصيل : </span>
-                                    <span class="val">`+(stats.delivering_count || 0)+`</span>
-                                </div>
-                                <div class="item">
-                                    <span class="lbl">جدولة التوصيل : </span>
-                                    <span class="val">`+(stats.reschedule_count || 0)+`</span>
-                                </div>
-                                <div class="item">
-                                    <span class="lbl">تم التسليم : </span>
-                                    <span class="val">`+(stats.delivered_count || 0)+`</span>
-                                </div>
-                                <div class="item">
-                                    <span class="lbl">تعذر التسليم  : </span>
-                                    <span class="val">`+(stats.failed_count || 0)+`</span>
-                                </div>
-                            </div>
-                        </div>
-            `;
-        // Prefer a doc whose id matches the driver id; otherwise keep the last seen location
-        var preferCurrent = String(doc.id) === String(driverId);
-        if (!byDriverId[driverId] || preferCurrent) {
-            byDriverId[driverId] = [
-                htmlCard,
-                data.locations[0].lat,
-                data.locations[0].long
-            ];
+        var ts = Number(loc.timestamp || 0);
+        var preferDocId = String(doc.id) === String(driverId) ? 1 : 0;
+        var current = byDriverId[driverId];
+        // Keep the freshest location; if timestamps are equal, prefer doc id == driver id
+        if (!current || ts > current.ts || (ts === current.ts && preferDocId > current.preferDocId)) {
+            byDriverId[driverId] = {
+                ts: ts,
+                preferDocId: preferDocId,
+                lat: loc.lat,
+                lng: loc.long,
+                html: driverInfoCard(driverId, data)
+            };
         }
     });
-    var aarr = Object.keys(byDriverId).map(function (id) {
-        return byDriverId[id];
+
+    var seen = {};
+    Object.keys(byDriverId).forEach(function (id) {
+        var row = byDriverId[id];
+        seen[id] = true;
+        upsertDriverMarker(id, row.lat, row.lng, row.html);
     });
-    for(var i=0; i < markers.length; i++){
-        markers[i].setMap(null);
-    }
-    markers = [];
-    changeMarkers(aarr, map, markers);
-    changeMarkers(JSON.parse('{!! $o_list !!}'), map, markers , icon = '1');
-    console.log(markers);
+    Object.keys(driverMarkersById).forEach(function (id) {
+        if (!seen[id]) {
+            driverMarkersById[id].setMap(null);
+            delete driverMarkersById[id];
+        }
+    });
 });
-// docRef.get().then((querySnapshot) => {
-//     const tempDoc = querySnapshot.docs.map((doc) => {
-//         if (doc.exists) {
-//         console.log("Document data:", doc.data());
-//     } else {
-//         // doc.data() will be undefined in this case
-//         console.log("No such document!");
-//     }
-//       })
-// }).catch(function(error) {
-//     console.log("Error getting document:", error);
-// });
 
 function changeMarkers(locations,map, markers, icon=''){
 
@@ -934,9 +971,6 @@ function changeMarkers(locations,map, markers, icon=''){
 
 
 }
-// ref.once("value", function(snapshot) {
-//     console.log(snapshot.val());
-// });
 </script>
 @endif
 @endsection

@@ -18,6 +18,7 @@ use App\Models\Term;
 use App\Notifications\GeneralNotification;
 use App\Jobs\SendMadarxWebhookJob;
 use App\Jobs\SendCompanyWebhookJob;
+use App\Services\DriverLocationService;
 use App\Support\OrderStatusSms;
 use Carbon\Carbon;
 
@@ -27,6 +28,25 @@ class OrderController extends Controller
     {
         $driver->last_activity = Carbon::now();
         $driver->save();
+    }
+
+    /**
+     * If request has lat + long (body or query), persist driver GPS.
+     */
+    protected function updateDriverLocationFromRequest(Driver $driver, Request $request): void
+    {
+        $lat = $request->input('lat');
+        $long = $request->input('long', $request->input('lng'));
+
+        if ($lat === null || $lat === '' || $long === null || $long === '') {
+            return;
+        }
+
+        app(DriverLocationService::class)->update(
+            $driver,
+            (float) $lat,
+            (float) $long
+        );
     }
 
     protected function orderStatusChangedMessage(Order $order, string $statusKey): string
@@ -144,9 +164,13 @@ class OrderController extends Controller
     public function index()
     {
         $driver = Auth::guard('api-driver')->user();
-        $orders = $driver->Order()->with('Files')->where('status', '<>', 'returned')->where('collected','<>', 1)->latest();
+        $this->updateDriverLocationFromRequest($driver, request());
+        $orders = $driver->Order()->with('Files')->where('status', '<>', 'returned')->where('collected','<>', 1);
         if (Request()->has('status') && Request()->get('status') != '') {
             $orders = $orders->where('status', Request()->get('status') );
+        }
+        if (Request()->has('region_area_num') && Request()->get('region_area_num') != '') {
+            $orders = $orders->where('region_area_num', Request()->get('region_area_num'));
         }
         if (Request()->has('date') && Request()->get('date') != '') {
             $orders = $orders->whereDate('created_at', Carbon::parse(Request()->get('date')) );
@@ -156,9 +180,34 @@ class OrderController extends Controller
             $orders = $orders->where('refrence_no', 'like', '%' . Request()->get('keywords') . '%')
             ->orWhere('address_details', 'like', '%' . Request()->get('keywords') . '%');
         }
+
+        if ((string) Request()->get('order_by_location') === '1'
+            && $driver->last_latitude !== null
+            && $driver->last_longitude !== null
+        ) {
+            $lat = (float) $driver->last_latitude;
+            $lng = (float) $driver->last_longitude;
+            $orders = $orders
+                ->select('orders.*')
+                ->selectRaw(
+                    '(6371000 * acos(LEAST(1, GREATEST(-1,
+                        cos(radians(?)) * cos(radians(orders.latitude)) * cos(radians(orders.longitude) - radians(?))
+                        + sin(radians(?)) * sin(radians(orders.latitude))
+                    )))) as distance',
+                    [$lat, $lng, $lat]
+                )
+                ->orderByRaw('CASE WHEN orders.latitude IS NULL OR orders.longitude IS NULL OR orders.latitude = 0 OR orders.longitude = 0 THEN 1 ELSE 0 END')
+                ->orderBy('distance');
+        } else {
+            $orders = $orders->latest();
+        }
+
         $statusCountsQuery = $driver->Order()->where('status', '<>', 'returned')->where('collected', '<>', 1);
         if (Request()->has('date') && Request()->get('date') != '') {
             $statusCountsQuery = $statusCountsQuery->whereDate('created_at', Carbon::parse(Request()->get('date')));
+        }
+        if (Request()->has('region_area_num') && Request()->get('region_area_num') != '') {
+            $statusCountsQuery = $statusCountsQuery->where('region_area_num', Request()->get('region_area_num'));
         }
         $countsByStatus = $statusCountsQuery
             ->select('status', \DB::raw('count(*) as total'))
@@ -209,9 +258,10 @@ class OrderController extends Controller
                 'code' => getMsgCode('success')
         ]);
     }
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $driver = Auth::guard('api-driver')->user();
+        $this->updateDriverLocationFromRequest($driver, $request);
         $order = Order::with('Files')->where('id', $id)->orWhere('serial', $id)->first();
         if (!$order) {
             return Response()->json([
@@ -237,6 +287,7 @@ class OrderController extends Controller
     public function accept(Request $request)
     {
         $driver = auth('api-driver')->user();
+        $this->updateDriverLocationFromRequest($driver, $request);
         $data = [];
         $data['status_id'] = OrderStatus::where('key', 'accepted')->first()->id;
         $data['status'] = OrderStatus::where('key', 'accepted')->first()->key;
@@ -266,6 +317,7 @@ class OrderController extends Controller
     public function refuse(Request $request)
     {
         $driver = auth('api-driver')->user();
+        $this->updateDriverLocationFromRequest($driver, $request);
         $data = [];
         $order = Order::find($request->order_id);
         if (!$order) {
@@ -357,6 +409,7 @@ class OrderController extends Controller
     public function changestatus(Request $request)
     {
         $driver = auth('api-driver')->user();
+        $this->updateDriverLocationFromRequest($driver, $request);
         $data = [];
         $order = Order::where('id',$request->order_id)->orWhere('serial',$request->order_id)->where('status','<>', 'delivered')->first();
         $Order = $order;
@@ -510,6 +563,7 @@ class OrderController extends Controller
     public function changestatus_old(Request $request)
     {
         $driver = auth('api-driver')->user();
+        $this->updateDriverLocationFromRequest($driver, $request);
         $data = [];
         $order = Order::where('id',$request->order_id)->orWhere('serial',$request->order_id)->first();
         $Order = $order;
@@ -648,6 +702,7 @@ class OrderController extends Controller
     public function changestatusArr(Request $request)
     {
         $driver = auth('api-driver')->user();
+        $this->updateDriverLocationFromRequest($driver, $request);
         $data = [];
         $orders = Order::whereIn('id',$request->order_ids)->orWhereIn('serial',$request->order_ids)->where('status','<>', 'delivered');
         $orders_1 = Order::whereIn('id',$request->order_ids)->orWhereIn('serial',$request->order_ids)->where('status','<>', 'delivered')->get();
@@ -781,6 +836,7 @@ class OrderController extends Controller
     public function reschedule(Request $request)
     {
         $driver = auth('api-driver')->user();
+        $this->updateDriverLocationFromRequest($driver, $request);
         $data = [];
         $order = Order::where('status','<>', 'delivered')->find($request->order_id);
         if (!$order) {

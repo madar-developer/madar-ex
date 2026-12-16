@@ -30,6 +30,7 @@
                                                                 <th> العنوان	</th>
                                                                 <th> كود المدينة</th>
                                                                 <th> الاب</th>
+                                                                <th> حدود الخريطة</th>
                                                                 {{-- <th> تكلفة التوصيل</th> --}}
                                                                 <th>العمليات</th>
 
@@ -48,6 +49,7 @@
                                                                   <td>{{$item->name}} </td>
                                                                   <td>{{$item->city_code}} </td>
                                                                   <td>{{$item->Parent->name ?? ''}} </td>
+                                                                  <td>{{ !empty($item->coordinates) ? 'مرسومة' : 'غير مرسومة' }} </td>
                                                                   {{-- <td>{{$item->delivery_cost}} </td> --}}
                                                                 <td class="btns">
 

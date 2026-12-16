@@ -24,7 +24,7 @@ trait CityOperations
      */
     public function register ($request)
     {
-        $data = $request->all();
+        $data = $this->cityPayload($request);
         if ($request->hasFile('image')) {
             $data['image'] = uploadImage($request->file('image'));
         }
@@ -54,7 +54,7 @@ trait CityOperations
      */
     public function UpdateRecords(City $City,$request)
     {
-        $data = $request->all();
+        $data = $this->cityPayload($request);
         if ($request->hasFile('image')) {
             @unlink(public_path('/cdn/'.$City->image));
             // 
@@ -178,5 +178,24 @@ trait CityOperations
     public function DeleteRecord($id)
     {
         //
+    }
+
+    protected function cityPayload($request): array
+    {
+        $data = $request->only(['name', 'parent', 'delivery_cost', 'city_code']);
+        $service = app(\App\Services\CityBoundaryService::class);
+        $coordinates = $service->normalize($request->input('coordinates'));
+
+        $data['coordinates'] = $coordinates;
+        if ($coordinates) {
+            $centroid = $service->centroid($coordinates);
+            $data['latitude'] = $centroid['lat'] ?? null;
+            $data['longitude'] = $centroid['lng'] ?? null;
+        } else {
+            $data['latitude'] = null;
+            $data['longitude'] = null;
+        }
+
+        return $data;
     }
 }

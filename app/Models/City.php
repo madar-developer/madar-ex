@@ -11,7 +11,13 @@ class City extends Model
     public $translatable = ['name'];
     protected $table='cities';
     protected $fillable = [
-        'name', 'parent', 'delivery_cost', 'city_code',
+        'name', 'parent', 'delivery_cost', 'city_code', 'coordinates', 'latitude', 'longitude',
+    ];
+
+    protected $casts = [
+        'coordinates' => 'array',
+        'latitude' => 'float',
+        'longitude' => 'float',
     ];
 
     public function asJson($value)

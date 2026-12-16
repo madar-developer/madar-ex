@@ -21,12 +21,21 @@ class StoreCityRequest extends FormRequest
      *
      * @return array
      */
+    protected function prepareForValidation()
+    {
+        if (is_string($this->coordinates)) {
+            $this->merge([
+                'coordinates' => json_decode($this->coordinates, true) ?: [],
+            ]);
+        }
+    }
+
     public function rules()
     {
         return [
-            // 'sons'          => 'required',
-            // 'name_en'          => 'required|max:255',
-            // 'icon'         => 'nullable|image',
+            'coordinates' => 'nullable|array',
+            'coordinates.*.lat' => 'required_with:coordinates|numeric|between:-90,90',
+            'coordinates.*.lng' => 'required_with:coordinates|numeric|between:-180,180',
         ];
     }
 }

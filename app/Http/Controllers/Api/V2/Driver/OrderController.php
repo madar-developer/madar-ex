@@ -19,6 +19,7 @@ use App\Notifications\GeneralNotification;
 use App\Jobs\SendMadarxWebhookJob;
 use App\Jobs\SendCompanyWebhookJob;
 use App\Services\DriverLocationService;
+use App\Services\DriverOrderListService;
 use App\Support\OrderStatusSms;
 use Carbon\Carbon;
 
@@ -165,50 +166,22 @@ class OrderController extends Controller
     {
         $driver = Auth::guard('api-driver')->user();
         $this->updateDriverLocationFromRequest($driver, request());
-        $orders = $driver->Order()->with('Files')->where('status', '<>', 'returned')->where('collected','<>', 1);
-        if (Request()->has('status') && Request()->get('status') != '') {
-            $orders = $orders->where('status', Request()->get('status') );
-        }
-        if (Request()->has('region_area_num') && Request()->get('region_area_num') != '') {
-            $orders = $orders->where('region_area_num', Request()->get('region_area_num'));
-        }
-        if (Request()->has('date') && Request()->get('date') != '') {
-            $orders = $orders->whereDate('created_at', Carbon::parse(Request()->get('date')) );
-        }
-        
-        if (Request()->has('keywords') && Request()->get('keywords') != '') {
-            $orders = $orders->where('refrence_no', 'like', '%' . Request()->get('keywords') . '%')
-            ->orWhere('address_details', 'like', '%' . Request()->get('keywords') . '%');
-        }
+        $list = app(DriverOrderListService::class);
+        $orders = $list->baseQuery($driver)->with('Files');
+        $list->applyFilters($orders, request());
 
-        if ((string) Request()->get('order_by_location') === '1'
-            && $driver->last_latitude !== null
-            && $driver->last_longitude !== null
-        ) {
-            $lat = (float) $driver->last_latitude;
-            $lng = (float) $driver->last_longitude;
-            $orders = $orders
-                ->select('orders.*')
-                ->selectRaw(
-                    '(6371000 * acos(LEAST(1, GREATEST(-1,
-                        cos(radians(?)) * cos(radians(orders.latitude)) * cos(radians(orders.longitude) - radians(?))
-                        + sin(radians(?)) * sin(radians(orders.latitude))
-                    )))) as distance',
-                    [$lat, $lng, $lat]
-                )
-                ->orderByRaw('CASE WHEN orders.latitude IS NULL OR orders.longitude IS NULL OR orders.latitude = 0 OR orders.longitude = 0 THEN 1 ELSE 0 END')
-                ->orderBy('distance');
-        } else {
-            $orders = $orders->latest();
-        }
+        $applyKeywords = function ($query) {
+            if (Request()->has('keywords') && Request()->get('keywords') != '') {
+                $query->where('refrence_no', 'like', '%' . Request()->get('keywords') . '%')
+                    ->orWhere('address_details', 'like', '%' . Request()->get('keywords') . '%');
+            }
+        };
+        $applyKeywords($orders);
 
-        $statusCountsQuery = $driver->Order()->where('status', '<>', 'returned')->where('collected', '<>', 1);
-        if (Request()->has('date') && Request()->get('date') != '') {
-            $statusCountsQuery = $statusCountsQuery->whereDate('created_at', Carbon::parse(Request()->get('date')));
-        }
-        if (Request()->has('region_area_num') && Request()->get('region_area_num') != '') {
-            $statusCountsQuery = $statusCountsQuery->where('region_area_num', Request()->get('region_area_num'));
-        }
+        $orders = $list->applyLocationSort($orders, $driver, request());
+
+        $statusCountsQuery = $list->baseQuery($driver);
+        $list->applyFilters($statusCountsQuery, request(), true, false);
         $countsByStatus = $statusCountsQuery
             ->select('status', \DB::raw('count(*) as total'))
             ->groupBy('status')
@@ -224,11 +197,14 @@ class OrderController extends Controller
             ];
         })->values();
 
+        $nearestCities = $list->nearestCities($driver, request(), $applyKeywords);
+
         $orders = $orders->paginate(20);
         $orders->data = OrderResource::collection($orders);
         return Response()->json([
                 'data' => [
                     'status_counts' => $statusCounts,
+                    'nearest_cities' => $nearestCities,
                     'orders' => $orders
                 ],
                 'message' => 'success',

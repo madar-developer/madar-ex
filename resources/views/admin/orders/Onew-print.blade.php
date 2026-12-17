@@ -45,7 +45,7 @@
             <div class="col-md-12 border">
                 <br>
                 @php
-                echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->id, 'C39') . '" alt="barcode"
+                echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C39+') . '" alt="barcode"
                     style="width: 70%; height:3rem; " />';
                 @endphp
                 <br />
@@ -149,13 +149,13 @@
                 </div>
                 <div  class="col-md-4" style="text-align: center;">
                     {{-- quad code --}}
-                    {!! DNS2D::getBarcodeSVG($order->id.'', 'QRCODE',7,7) !!}
+                    {!! DNS2D::getBarcodeSVG(orderScanPayload($order, $order->id), 'QRCODE',7,7) !!}
                 </div>
             </div>
             <div  class="col-md-12 border">
                 <br>
                 @php
-                echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->id, 'C39') . '" alt="barcode"
+                echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C39+') . '" alt="barcode"
                     style="width: 70%; height:3rem; " />';
                 @endphp
                 <br />

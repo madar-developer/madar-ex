@@ -24,8 +24,12 @@
                     </select>
                 </div>
                 <div class="form-group m-r-10">
-                    <label class="m-r-5">التاريخ</label>
-                    <input type="date" name="date" class="form-control" value="{{ request('date') }}">
+                    <label class="m-r-5">التاريخ من</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ request('date_from', request('date')) }}">
+                </div>
+                <div class="form-group m-r-10">
+                    <label class="m-r-5">التاريخ إلى</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ request('date_to', request('date')) }}">
                 </div>
                 <div class="form-group m-r-10">
                     <label class="m-r-5">الحالة</label>
@@ -35,7 +39,13 @@
                         <option value="0" {{ request('within_geofence') === '0' ? 'selected' : '' }}>مرفوض</option>
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary">بحث</button>
+                <button type="submit" class="btn btn-primary m-r-5">بحث</button>
+                <button type="submit" class="btn btn-success m-r-5" formaction="{{ route('attendance-records.export-excel') }}">
+                    <i class="fa fa-file-excel-o"></i> تصدير Excel
+                </button>
+                <button type="submit" class="btn btn-danger" formaction="{{ route('attendance-records.export-pdf') }}">
+                    <i class="fa fa-file-pdf-o"></i> تصدير PDF
+                </button>
             </form>
 
             <table class="table table-striped table-bordered">

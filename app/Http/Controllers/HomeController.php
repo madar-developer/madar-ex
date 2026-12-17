@@ -65,9 +65,10 @@ class HomeController extends Controller
         //     return $res;
         // }
         $store = Request()->get('store');
-        $id = str_replace('mx-', '', trim($id));
-        $order = Order::where(function($q)use($id){
-            $q->/*Where('refrence_no',$id)->or*/Where('serial',$id)->orWhere('serial_no',$id);
+        $raw = orderScanIdentifier($id);
+        $id = str_replace('mx-', '', trim($raw));
+        $order = Order::where(function($q) use ($raw, $id) {
+            $q->/*Where('refrence_no',$id)->or*/Where('serial', $raw)->orWhere('serial', 'mx-'.$id)->orWhere('serial', $id)->orWhere('serial_no', $id);
         });
         // if (Request()->has('store') && Request()->get('store') != '') {
         //     $order = $order->where('company_id', $store);
@@ -97,7 +98,7 @@ class HomeController extends Controller
     }
     public function getOrderStatusCh(Request $request)
     {
-        $id = $request->get('order_id');
+        $id = orderScanIdentifier($request->get('order_id'));
         $order = Order::Where('refrence_no',$id)->orWhere('serial',$id)->first();
         $html = '';
         $i = 0;

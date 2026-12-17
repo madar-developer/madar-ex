@@ -149,6 +149,8 @@ class SallaDevController extends Controller
 
     protected function findOrder(string $orderId): ?Order
     {
+        $orderId = orderScanIdentifier($orderId);
+
         return Order::query()
             ->where(function ($query) use ($orderId) {
                 $query->where('refrence_no', $orderId)

@@ -785,10 +785,17 @@ border: 0 !important;
            // });
       //  });
 
+      function orderScanSerial(value) {
+            value = (value || '').toString().trim();
+            var first = value.split(/[\r\n\t|]+/)[0].trim();
+            var match = first.match(/^((?:mx-)?\d+)\s+\S.*$/i);
+            return match ? match[1] : first;
+      }
+
       $(document).on('click','#follow',function(){
-            var orderStatus = $('#orderStatus').val()
+            var orderStatus = orderScanSerial($('#orderStatus').val())
             var orderStore = $('#orderStore').val()
-            $.get('{{url("get-order-status")}}/'+orderStatus + '?store=' + orderStore).done(function(data){
+            $.get('{{url("get-order-status")}}/'+encodeURIComponent(orderStatus) + '?store=' + encodeURIComponent(orderStore || '')).done(function(data){
                 if(data['code'] == 200)
                 {
 

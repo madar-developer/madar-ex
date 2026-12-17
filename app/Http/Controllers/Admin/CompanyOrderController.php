@@ -46,7 +46,7 @@ class CompanyOrderController extends Controller
         }
         $search = array();
         if (Request()->has('serial') && Request()->get('serial') != '') {
-            $serial = Request()->get('serial');
+            $serial = orderScanIdentifier(Request()->get('serial'));
             $search['serial'] = $serial;
             $orders = $orders->where('serial'  ,$serial);
         }

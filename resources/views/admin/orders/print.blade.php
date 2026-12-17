@@ -32,7 +32,7 @@
                         <div class="img-wr">
                             @php
             echo '<img
-                src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->serial, 'C39') . '"
+                src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order), 'C39+') . '"
                 alt="barcode" style="width: 70%; height:3rem; " />';
             @endphp
             <br />
@@ -107,7 +107,7 @@
                     <div class="left bl pr-4" style="transform: rotate( 90deg );">
                         @php
             echo '<img
-                src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->serial, 'C39') . '"
+                src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order), 'C39+') . '"
                 alt="barcode" style="width: 19rem; height:5rem; " />';
             @endphp
                     </div>

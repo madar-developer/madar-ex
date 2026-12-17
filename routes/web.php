@@ -253,7 +253,7 @@ Route::get('/docs', function () {
     return view('docs');
 });
 Route::post('post_form','HomeController@PostForm');
-Route::get('get-order-status/{id}','HomeController@getOrderStatus');
+Route::get('get-order-status/{id}','HomeController@getOrderStatus')->where('id', '.*');
 Route::get('get-order-status-ch','HomeController@getOrderStatusCh');
 // Auth::routes();
 Route::get('/home', 'HomeController@index')->name('home');
@@ -306,6 +306,8 @@ Route::group(['namespace' =>'Admin'], function() {
         Route::resource('/worktimes', 'WorkTimeController');
         Route::resource('/attendance-geofences', 'AttendanceGeofenceController');
         Route::get('/attendance-records', 'AttendanceRecordController@index')->name('attendance-records.index');
+        Route::get('/attendance-records/export-excel', 'AttendanceRecordController@exportExcel')->name('attendance-records.export-excel');
+        Route::get('/attendance-records/export-pdf', 'AttendanceRecordController@exportPdf')->name('attendance-records.export-pdf');
         Route::resource('/circulars', 'CircularController');
         Route::get('/circular-sends', 'CircularSendController@index')->name('circular-sends.index');
         Route::get('/circular-sends/{id}', 'CircularSendController@show')->name('circular-sends.show');

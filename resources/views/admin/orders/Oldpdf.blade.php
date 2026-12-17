@@ -81,7 +81,7 @@
                                                 style="border: 0 !important;border-radius: 20px 0px 0 20px; padding-left:20px;">
                                                 @php
                                                 echo '<img
-                                                    src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->id, 'C39') . '"
+                                                    src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C39+') . '"
                                                     alt="barcode" />';
                                                 @endphp
                                                 <br />

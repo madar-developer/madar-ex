@@ -16,7 +16,7 @@
 </style>
 </head>
 <body>
-<div style="width: 100%; border-right:0px solid #000; height:6rem; border: 1px solid; height:6rem; text-align:center;">
+<div style="width: 100%; border-right:0px solid #000; height:7rem; border: 1px solid; text-align:center;">
     <br> 
             @php
             /* echo '<img
@@ -24,7 +24,7 @@
                 alt="barcode" style="width: 50%;  " />';*/
                 
             echo '<img
-                src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->serial, 'C128B',2,55,array(1,1,1), true) . '"
+                src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order), 'C128B',2,55,array(1,1,1), true) . '"
                 alt="barcode" style="width: 70%;  " />';
             @endphp
             <br />
@@ -37,6 +37,9 @@
                 }
             @endphp
         {{$order->serial}}
+        @if ($order->region_area_num)
+            <br />{{ $order->region_area_num }}
+        @endif
 </div>
 
 <div style="width: 100%;  height:4rem; text-align:center; border-right: 1px solid #000;">
@@ -126,7 +129,7 @@
     </div>
     <div style="width: 29.1%; text-align:center; border: 1px solid; border-right:0; height:8.5rem; padding-top:5px; ">
         {{-- quad code --}}
-        {!! str_replace('< version="1.0" standalone="no"?>','',str_replace('?xml', '',DNS2D::getBarcodeSVG($order->serial.'', 'QRCODE',5,5))) !!}
+        {!! str_replace('< version="1.0" standalone="no"?>','',str_replace('?xml', '',DNS2D::getBarcodeSVG(orderScanPayload($order), 'QRCODE',5,5))) !!}
         {{ $order->region_area_num ?? '' }}
     </div>
 </div>

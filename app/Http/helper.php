@@ -1026,4 +1026,19 @@ function printStringResult($apiResult, $arrayMsgs, $printType = 'Alpha')
 		break;
 	}
 }
+
+function orderScanPayload($order, $identifier = null): string
+{
+    return \App\Support\OrderScanCode::barcodePayload($order, $identifier);
+}
+
+function orderBarcodePayload($order, $identifier = null): string
+{
+    return \App\Support\OrderScanCode::barcodePayload($order, $identifier);
+}
+
+function orderScanIdentifier($value): string
+{
+    return \App\Support\OrderScanCode::identifier($value);
+}
 ?>

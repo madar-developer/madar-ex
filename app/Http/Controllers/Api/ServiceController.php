@@ -154,8 +154,8 @@ class ServiceController extends Controller
     public function getHistory()
     {
         $rest_token = Request()->get('rest_token');
-        $id = Request()->get('order_id');
-        $serial = Request()->get('serial');
+        $id = orderScanIdentifier(Request()->get('order_id'));
+        $serial = orderScanIdentifier(Request()->get('serial'));
         $serial = str_replace('mx-', '', $serial);
 
         $com = Company::where('rest_token', $rest_token)->first();
@@ -300,8 +300,8 @@ class ServiceController extends Controller
                 ], 401);
     }
     public function printPdf(){
-        $id = Request()->get('order_id');
-        $serial = Request()->get('serial');
+        $id = orderScanIdentifier(Request()->get('order_id'));
+        $serial = orderScanIdentifier(Request()->get('serial'));
         $serial = str_replace('mx-', '', $serial);
         $rest_token = Request()->get('rest_token');
         $com = Company::where('rest_token', $rest_token)->first();
@@ -328,8 +328,8 @@ class ServiceController extends Controller
 
     }
     public function cancelOrder(){
-        $id = Request()->get('order_id');
-        $serial = Request()->get('serial');
+        $id = orderScanIdentifier(Request()->get('order_id'));
+        $serial = orderScanIdentifier(Request()->get('serial'));
         $serial = str_replace('mx-', '', $serial);
         $rest_token = Request()->get('rest_token');
         $com = Company::where('rest_token', $rest_token)->first();

@@ -34,7 +34,7 @@
             
             //echo DNS1D::getBarcodeHTML('4445645656', 'C128');
             echo '<img
-                src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->serial, 'C128B',2,65,array(1,1,1), true) . '"
+                src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order), 'C128B',2,65,array(1,1,1), true) . '"
                 alt="barcode" style="width: 70%;  " />';
             @endphp
                 <br />
@@ -50,6 +50,10 @@
                     @endphp
                      {{$order->serial}}
                 </span>
+                @if ($order->region_area_num)
+                    <br />
+                    <span>{{ $order->region_area_num }}</span>
+                @endif
         </div>
         <div class="flex">
             <div class="w33 p4">
@@ -134,8 +138,11 @@
                 </div>
 
             </div>
-            <div class="w25">
-                {!! DNS2D::getBarcodeSVG($order->serial.'', 'QRCODE',4,4) !!}
+            <div class="w25" style="text-align: center;">
+                {!! DNS2D::getBarcodeSVG(orderScanPayload($order), 'QRCODE',4,4) !!}
+                @if ($order->region_area_num)
+                    <div>{{ $order->region_area_num }}</div>
+                @endif
             </div>
 
         </div>

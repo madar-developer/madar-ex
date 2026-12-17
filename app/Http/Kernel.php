@@ -60,6 +60,7 @@ class Kernel extends HttpKernel
         'Permission' => \App\Http\Middleware\PermissionsMiddleware::class,
         'apilocale' => \App\Http\Middleware\ApiLocaleMiddleWare::class,
         'whatsapp.sender' => \App\Http\Middleware\EnsureWhatsAppSender::class,
+        'order.scan' => \App\Http\Middleware\NormalizeOrderScanPayload::class,
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,

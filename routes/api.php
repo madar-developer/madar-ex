@@ -65,7 +65,7 @@ Route::group(['prefix' => '/v1', 'namespace' => 'Api'], function() {
         Route::post('/signin', 'AuthController@login');
         Route::post('/refresh', 'AuthController@refresh');
         Route::post('forget-password', 'ProfileController@ForgetPassword');
-        Route::group(['middleware' => 'auth:api-driver'], function() {
+        Route::group(['middleware' => ['auth:api-driver', 'order.scan']], function() {
             Route::post('return-401', 'AuthController@return401');
             Route::post('logout', 'AuthController@logout');
             Route::get('delete-account', 'ProfileController@delete_account');
@@ -91,7 +91,7 @@ Route::group(['prefix' => '/v1', 'namespace' => 'Api'], function() {
             Route::get('sidemenu-counts', 'OrderController@MenuCounts');
             Route::get('invoices', 'OrderController@InvoicesStatistics');
             Route::get('invoice-show/{id}', 'OrderController@InvoiceShow');
-            Route::get('orders/show/{id}', 'OrderController@show');
+            Route::get('orders/show/{id}', 'OrderController@show')->where('id', '.*');
             Route::post('orders/accept', 'OrderController@accept');
             Route::post('orders/refuse', 'OrderController@refuse');
             Route::post('orders/change-cash-type', 'OrderController@changeCashType');
@@ -177,7 +177,7 @@ Route::group(['prefix' => '/v2', 'namespace' => 'Api\V2'], function() {
         Route::post('/signin', 'AuthController@login');
         Route::post('/refresh', 'AuthController@refresh');
         Route::post('forget-password', 'ProfileController@ForgetPassword');
-        Route::group(['middleware' => 'auth:api-driver'], function() {
+        Route::group(['middleware' => ['auth:api-driver', 'order.scan']], function() {
             Route::post('logout', 'AuthController@logout');
             Route::get('delete-account', 'ProfileController@delete_account');
             Route::post('delete-account', 'ProfileController@delete_account');
@@ -202,7 +202,7 @@ Route::group(['prefix' => '/v2', 'namespace' => 'Api\V2'], function() {
             Route::get('sidemenu-counts', 'OrderController@MenuCounts');
             Route::get('invoices', 'OrderController@InvoicesStatistics');
             Route::get('invoice-show/{id}', 'OrderController@InvoiceShow');
-            Route::get('orders/show/{id}', 'OrderController@show');
+            Route::get('orders/show/{id}', 'OrderController@show')->where('id', '.*');
             Route::post('orders/accept', 'OrderController@accept');
             Route::post('orders/refuse', 'OrderController@refuse');
             Route::post('orders/upload-images', 'OrderController@uploadImages');

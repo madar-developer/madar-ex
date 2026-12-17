@@ -92,7 +92,7 @@
         <br>
         @php
             echo '<img
-                src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->id, 'C39') . '"
+                src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C39+') . '"
                 alt="barcode" style="width: 70%; height:3rem; " />';
             @endphp
             <br />
@@ -148,7 +148,7 @@
                         <div style=" position:fixed;  -webkit-transform: rotate(90deg);transform: rotate(90deg); rotate:90;">
                             {{-- @php
                                 echo '<img
-                                src="data:image/png;base64,' . DNS1D::getBarcodePNG($order->id, 'C39') . '"
+                                src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C39+') . '"
                                 alt="barcode" style="width: 70%; height:1rem;" />';
                                 @endphp
                                 <br> --}}

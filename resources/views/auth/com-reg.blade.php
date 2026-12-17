@@ -478,9 +478,16 @@
            // });
       //  });
 
+      function orderScanSerial(value) {
+            value = (value || '').toString().trim();
+            var first = value.split(/[\r\n\t|]+/)[0].trim();
+            var match = first.match(/^((?:mx-)?\d+)\s+\S.*$/i);
+            return match ? match[1] : first;
+      }
+
       $(document).on('click','#follow',function(){
-            var orderStatus = $('#orderStatus').val()
-            $.get('{{url("get-order-status")}}/'+orderStatus).done(function(data){
+            var orderStatus = orderScanSerial($('#orderStatus').val())
+            $.get('{{url("get-order-status")}}/'+encodeURIComponent(orderStatus)).done(function(data){
                 if(data['code'] == 200)
                 {
 

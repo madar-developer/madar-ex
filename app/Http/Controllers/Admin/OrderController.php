@@ -68,7 +68,7 @@ class OrderController extends Controller
         // search for orders
         $search = array();
         if (Request()->has('serial') && Request()->get('serial') != '') {
-            $serial = Request()->get('serial');
+            $serial = orderScanIdentifier(Request()->get('serial'));
             $search['serial'] = $serial;
             $orders = $orders->where('serial'  ,$serial);
         }
@@ -559,7 +559,7 @@ class OrderController extends Controller
         // search for orders
         $search = array();
         if (Request()->has('serial') && Request()->get('serial') != '') {
-            $serial = Request()->get('serial');
+            $serial = orderScanIdentifier(Request()->get('serial'));
             $search['serial'] = $serial;
             $orders = $orders->where('serial'  ,$serial);
         }

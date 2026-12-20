@@ -45,7 +45,7 @@
             <div class="col-md-12 border">
                 <br>
                 @php
-                echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C39+') . '" alt="barcode"
+                echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C128B') . '" alt="barcode"
                     style="width: 70%; height:3rem; " />';
                 @endphp
                 <br />
@@ -155,7 +155,7 @@
             <div  class="col-md-12 border">
                 <br>
                 @php
-                echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C39+') . '" alt="barcode"
+                echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id), 'C128B') . '" alt="barcode"
                     style="width: 70%; height:3rem; " />';
                 @endphp
                 <br />

@@ -719,7 +719,7 @@
         <div class="col-md-12 qrcode" >
 
             @php
-            echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id.''), 'C39+') . '" alt="barcode"   />';
+            echo '<img src="data:image/png;base64,' . DNS1D::getBarcodePNG(orderBarcodePayload($order, $order->id.''), 'C128B') . '" alt="barcode"   />';
         @endphp
         </div>
         <div class="col-md-12">

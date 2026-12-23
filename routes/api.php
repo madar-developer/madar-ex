@@ -211,6 +211,7 @@ Route::group(['prefix' => '/v2', 'namespace' => 'Api\V2'], function() {
             Route::post('orders/change-status', 'OrderController@changestatus');
             Route::post('orders/change-orders-status', 'OrderController@changestatusArr');
             Route::post('orders/reschedule', 'OrderController@reschedule');
+            Route::post('orders/sort', 'OrderController@sortOrders');
             Route::post('location', '\App\Http\Controllers\Api\Driver\LocationController@update');
             // attendance (geofence check-in/out)
             Route::get('attendance/geofences', 'AttendanceController@geofences');

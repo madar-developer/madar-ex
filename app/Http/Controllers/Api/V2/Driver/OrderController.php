@@ -866,6 +866,45 @@ class OrderController extends Controller
             'code'          => getMsgCode('success'),
         ]);
     }
+
+    public function sortOrders(Request $request)
+    {
+        $driver = auth('api-driver')->user();
+        $this->updateDriverLocationFromRequest($driver, $request);
+
+        $validated = $request->validate([
+            'orders' => 'required|array|min:1',
+            'orders.*.order_id' => 'required|integer',
+            'orders.*.sort' => 'required|integer|min:0',
+        ]);
+
+        $updated = [];
+        \DB::transaction(function () use ($driver, $validated, &$updated) {
+            foreach ($validated['orders'] as $item) {
+                $affected = $driver->Order()
+                    ->where('id', (int) $item['order_id'])
+                    ->update(['driver_sort' => (int) $item['sort']]);
+
+                if ($affected > 0) {
+                    $updated[] = [
+                        'order_id' => (int) $item['order_id'],
+                        'sort' => (int) $item['sort'],
+                    ];
+                }
+            }
+        });
+
+        $this->updateDriverLastActivity($driver);
+
+        return Response()->json([
+            'data' => [
+                'updated_count' => count($updated),
+                'orders' => $updated,
+            ],
+            'message' => 'success',
+            'code' => getMsgCode('success'),
+        ]);
+    }
     
     public function NotCollectedStatistics()
     {

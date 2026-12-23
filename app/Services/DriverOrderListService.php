@@ -41,6 +41,13 @@ class DriverOrderListService
 
     public function applyLocationSort($orders, Driver $driver, Request $request)
     {
+        if ((string) $request->get('order_by_sort') === '1') {
+            return $orders
+                ->orderByRaw('CASE WHEN orders.driver_sort IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('orders.driver_sort', 'asc')
+                ->latest('orders.id');
+        }
+
         if ((string) $request->get('order_by_location') === '1'
             && $driver->last_latitude !== null
             && $driver->last_longitude !== null

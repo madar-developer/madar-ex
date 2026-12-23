@@ -55,6 +55,7 @@ class OrderResource extends JsonResource
             'serial_no' => $this->serial_no,
             'driver_id' => $this->driver_id,
             'driver_track_id' => $this->driver_id,
+            'driver_sort' => $this->driver_sort,
             'collected' => $this->collected,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,

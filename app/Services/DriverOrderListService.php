@@ -148,4 +148,26 @@ class DriverOrderListService
 
         return $result;
     }
+
+    /**
+     * All in-delivery (at_office) orders for this driver with code and coordinates.
+     */
+    public function deliveryLocations(Driver $driver): array
+    {
+        return $this->baseQuery($driver)
+            ->where('status', 'at_office')
+            ->toBase()
+            ->select('serial', 'latitude', 'longitude')
+            ->latest('id')
+            ->get()
+            ->map(function ($order) {
+                return [
+                    'code' => $order->serial,
+                    'lat' => $order->latitude !== null ? (string) $order->latitude : null,
+                    'long' => $order->longitude !== null ? (string) $order->longitude : null,
+                ];
+            })
+            ->values()
+            ->all();
+    }
 }

@@ -198,6 +198,7 @@ class OrderController extends Controller
         })->values();
 
         $nearestCities = $list->nearestCities($driver, request(), $applyKeywords);
+        $locations = $list->deliveryLocations($driver);
 
         $orders = $orders->paginate(20);
         $orders->data = OrderResource::collection($orders);
@@ -205,6 +206,7 @@ class OrderController extends Controller
                 'data' => [
                     'status_counts' => $statusCounts,
                     'nearest_cities' => $nearestCities,
+                    'location' => $locations,
                     'orders' => $orders
                 ],
                 'message' => 'success',

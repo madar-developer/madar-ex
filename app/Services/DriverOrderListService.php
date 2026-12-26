@@ -164,7 +164,7 @@ class DriverOrderListService
         return $this->baseQuery($driver)
             ->where('status', 'at_office')
             ->toBase()
-            ->select('serial', 'latitude', 'longitude')
+            ->select('id', 'serial', 'latitude', 'longitude')
             ->latest('id')
             ->get()
             ->map(function ($order) {

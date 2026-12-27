@@ -170,6 +170,7 @@ class DriverOrderListService
             ->map(function ($order) {
                 return [
                     'id'  => $order->id,
+                    'recipent_name' => $order->recipent_name,
                     'code' => $order->serial,
                     'lat' => $order->latitude !== null ? (string) $order->latitude : null,
                     'long' => $order->longitude !== null ? (string) $order->longitude : null,

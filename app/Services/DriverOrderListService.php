@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\City;
+use App\Models\Company;
 use App\Models\Driver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -161,22 +162,136 @@ class DriverOrderListService
      */
     public function deliveryLocations(Driver $driver): array
     {
-        return $this->baseQuery($driver)
+        $orders = $this->baseQuery($driver)
             ->where('status', 'at_office')
             ->toBase()
-            ->select('id', 'serial', 'latitude', 'longitude', 'recipent_name')
+            ->select(
+                'id',
+                'serial',
+                'latitude',
+                'longitude',
+                'recipent_name',
+                'adress_details',
+                'refrence_no',
+                'company_id',
+                'order_source',
+                'order_payload'
+            )
             ->latest('id')
-            ->get()
-            ->map(function ($order) {
+            ->get();
+
+        if ($orders->isEmpty()) {
+            return [];
+        }
+
+        $companies = Company::whereIn('id', $orders->pluck('company_id')->filter()->unique())
+            ->pluck('name', 'id');
+
+        $nationalAddresses = [];
+        $missing = [];
+        foreach ($orders as $order) {
+            $nationalAddress = $this->nationalAddressFromPayload($order->order_payload);
+            if ($nationalAddress !== null) {
+                $nationalAddresses[$order->id] = $nationalAddress;
+            } elseif ($order->order_source === 'salla') {
+                $missing[] = $order->id;
+            }
+        }
+
+        if ($missing) {
+            $logs = DB::table('salla_order_logs')
+                ->whereIn('order_id', $missing)
+                ->where('payload', 'like', '%short_address%')
+                ->orderByDesc('id')
+                ->select('order_id', 'payload')
+                ->cursor();
+
+            foreach ($logs as $log) {
+                if (isset($nationalAddresses[$log->order_id])) {
+                    continue;
+                }
+
+                $nationalAddress = $this->nationalAddressFromPayload($log->payload);
+                if ($nationalAddress !== null) {
+                    $nationalAddresses[$log->order_id] = $nationalAddress;
+                }
+            }
+        }
+
+        return $orders
+            ->map(function ($order) use ($companies, $nationalAddresses) {
                 return [
                     'id'  => $order->id,
                     'recipent_name' => $order->recipent_name,
                     'code' => $order->serial,
+                    'refrence_no' => $order->refrence_no,
+                    'company_name' => $companies[$order->company_id] ?? null,
+                    'adress_details' => $order->adress_details,
+                    'national_address' => $nationalAddresses[$order->id]
+                        ?? $this->nationalAddressFromText($order->adress_details),
                     'lat' => $order->latitude !== null ? (string) $order->latitude : null,
                     'long' => $order->longitude !== null ? (string) $order->longitude : null,
                 ];
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * Recipient Saudi short national address from a stored Salla payload.
+     */
+    protected function nationalAddressFromPayload($payload): ?string
+    {
+        if (is_string($payload)) {
+            $payload = json_decode($payload, true);
+        }
+
+        if (! is_array($payload)) {
+            return null;
+        }
+
+        $sources = [
+            $payload,
+            data_get($payload, 'data'),
+            data_get($payload, 'order'),
+            data_get($payload, 'response'),
+            data_get($payload, 'response.data'),
+            data_get($payload, 'response.order'),
+        ];
+
+        $paths = [
+            'shipments.0.ship_to.short_address',
+            'shipping.address.short_address',
+            'ship_to.short_address',
+            'shipment.ship_to.short_address',
+            'address.short_address',
+        ];
+
+        foreach ($sources as $source) {
+            if (! is_array($source)) {
+                continue;
+            }
+
+            foreach ($paths as $path) {
+                $value = data_get($source, $path);
+                if (is_string($value) && trim($value) !== '') {
+                    return trim($value);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Saudi short national address written inside the address text (e.g. RRQB4073).
+     */
+    protected function nationalAddressFromText($address): ?string
+    {
+        if (is_string($address) && preg_match('/(?<![A-Za-z0-9])[A-Za-z]{4}\d{4}(?![A-Za-z0-9])/', $address, $matches)) {
+            return strtoupper($matches[0]);
+        }
+
+        return null;
     }
 }
